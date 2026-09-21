@@ -114,7 +114,14 @@ if test $coin_has_lapack != yes; then
 fi
 
 # if the BLAS library includes the GEMMT level-3 BLAS extension, it is strongly recommend to use it
-AC_COIN_TRY_LINK([dgemmt],[$lapack_lflags],[$lapack_pcfiles],[MY_FDEFS="$MY_FDEFS -DGEMMT_AVAILABLE"])
+# (but not with OpenBLAS, whose GEMMT is a loop over GEMV calls and much slower than MUMPS' GEMM fallback)
+AC_ARG_ENABLE([gemmt],
+  [AS_HELP_STRING([--disable-gemmt],[do not use the GEMMT BLAS extension even if the BLAS library provides it])],
+  [enable_gemmt=$enableval],
+  [enable_gemmt=yes])
+if test $enable_gemmt = yes ; then
+  AC_COIN_TRY_LINK([dgemmt],[$lapack_lflags],[$lapack_pcfiles],[MY_FDEFS="$MY_FDEFS -DGEMMT_AVAILABLE"])
+fi
 
 AC_COIN_CHK_LIBM(METISCHECK)
 AC_LANG_PUSH(C)

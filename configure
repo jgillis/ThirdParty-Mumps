@@ -842,6 +842,7 @@ with_precision
 with_intsize
 enable_pthread_mumps
 enable_openmp
+enable_gemmt
 with_lapack
 with_lapack_lflags
 with_metis
@@ -1517,6 +1518,8 @@ Optional Features:
   --disable-libtool-lock  avoid locking (might break parallel builds)
   --disable-pthread-mumps disable use of pthread library
   --disable-openmp        do not use OpenMP
+  --disable-gemmt         do not use the GEMMT BLAS extension even if the BLAS
+                          library provides it
 
 Optional Packages:
   --with-PACKAGE[=ARG]    use PACKAGE [ARG=yes]
@@ -20355,6 +20358,17 @@ if test $coin_has_lapack != yes; then
 fi
 
 # if the BLAS library includes the GEMMT level-3 BLAS extension, it is strongly recommend to use it
+# (but not with OpenBLAS, whose GEMMT is a loop over GEMV calls and much slower than MUMPS' GEMM fallback)
+# Check whether --enable-gemmt was given.
+if test ${enable_gemmt+y}
+then :
+  enableval=$enable_gemmt; enable_gemmt=$enableval
+else case e in #(
+  e) enable_gemmt=yes ;;
+esac
+fi
+
+if test $enable_gemmt = yes ; then
 
   ac_save_LIBS="$LIBS"
   LIBS="$lapack_lflags $LIBS"
@@ -20439,6 +20453,7 @@ printf "%s\n" "$ac_success" >&6; }
     MY_FDEFS="$MY_FDEFS -DGEMMT_AVAILABLE"
 
   fi
+fi
 
 
 
